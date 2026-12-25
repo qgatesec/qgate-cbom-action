@@ -1,0 +1,177 @@
+name: "QGATE CBOM Readiness (zero-custody)"
+description: >-
+  Generate or load a CycloneDX 1.6/1.7 CBOM on your own runner, strictly sanitize it
+  (no source paths, repository metadata, identities or key material), and write a
+  deterministic post-quantum / CNSA 2.0 readiness summary to the job summary.
+  Nothing is uploaded anywhere by default.
+author: "QGATE Research"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  cbom-file:
+    description: >-
+      Path to an existing CycloneDX CBOM JSON (e.g. from OWASP cdxgen or IBM cbomkit).
+      If empty, the Action generates one locally with cdxgen.
+    required: false
+    default: ""
+  scan-path:
+    description: "Directory to scan with cdxgen when cbom-file is empty."
+    required: false
+    default: "."
+  spec-version:
+    description: "CycloneDX spec version for generated CBOMs: 1.6 or 1.7."
+    required: false
+    default: "1.7"
+  generator:
+    description: >-
+      CBOM generator used when cbom-file is empty: "cdxgen" (npm) or "none"
+      (fail if no cbom-file is supplied).
+    required: false
+    default: "cdxgen"
+  cdxgen-version:
+    description: >-
+      Version of @cdxgen/cdxgen (OWASP cdxgen) to install from npm when generating
+      (pinned for reproducibility). Only the tool is downloaded; no repository
+      data is uploaded.
+    required: false
+    default: "13.12.0"
+  project-type:
+    description: >-
+      Optional cdxgen project type(s), space-separated (e.g. "python", "java").
+      Empty lets cdxgen auto-detect.
+    required: false
+    default: ""
+  output-dir:
+    description: "Workspace-relative directory for outputs."
+    required: false
+    default: "qgate-output"
+  write-summary:
+    description: "Write the Markdown readiness summary to the GitHub job summary."
+    required: false
+    default: "true"
+  fail-on-vulnerable:
+    description: "Fail the step if any quantum-vulnerable cryptographic asset is detected."
+    required: false
+    default: "false"
+
+outputs:
+  sanitized-cbom:
+    description: "Path to the sanitized CBOM JSON (safe to share; review before publishing)."
+    value: ${{ steps.paths.outputs.sanitized }}
+  raw-cbom:
+    description: "Path to the unsanitized CBOM (private temp dir when generated). Contains source paths - never upload or commit it."
+    value: ${{ steps.paths.outputs.raw }}
+  summary-file:
+    description: "Path to the Markdown readiness summary."
+    value: ${{ steps.paths.outputs.summary }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Validate inputs and resolve paths
+      id: paths
+      shell: bash
+      env:
+        QGATE_OUTPUT_DIR: ${{ inputs.output-dir }}
+        QGATE_SPEC: ${{ inputs.spec-version }}
+        QGATE_CBOM_FILE: ${{ inputs.cbom-file }}
+      run: |
+        set -euo pipefail
+        case "$QGATE_SPEC" in 1.6|1.7) ;; *) echo "::error::spec-version must be 1.6 or 1.7"; exit 2;; esac
+        if [ -n "$QGATE_CBOM_FILE" ] && [ ! -f "$QGATE_CBOM_FILE" ]; then
+          echo "::error::cbom-file not found: $QGATE_CBOM_FILE"; exit 2
+        fi
+        mkdir -p "$QGATE_OUTPUT_DIR"
+        if [ -n "$QGATE_CBOM_FILE" ]; then
+          echo "raw=$QGATE_CBOM_FILE" >> "$GITHUB_OUTPUT"
+          echo "rawdir=" >> "$GITHUB_OUTPUT"
+        else
+          # Generated (unsanitized) CBOMs and generator scratch files contain source
+          # paths, so they go to a private temp directory, never the workspace.
+          rawdir="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/qgate-raw.XXXXXX")"
+          echo "raw=$rawdir/cbom.raw.json" >> "$GITHUB_OUTPUT"
+          echo "rawdir=$rawdir" >> "$GITHUB_OUTPUT"
+        fi
+        echo "sanitized=$QGATE_OUTPUT_DIR/cbom.sanitized.json" >> "$GITHUB_OUTPUT"
+        echo "summary=$QGATE_OUTPUT_DIR/readiness-summary.md" >> "$GITHUB_OUTPUT"
+
+    - name: Generate CBOM locally with cdxgen (only if no cbom-file given)
+      id: generate
+      if: ${{ inputs.cbom-file == '' }}
+      shell: bash
+      env:
+        QGATE_SCAN_PATH: ${{ inputs.scan-path }}
+        QGATE_SPEC: ${{ inputs.spec-version }}
+        QGATE_CDXGEN_VERSION: ${{ inputs.cdxgen-version }}
+        QGATE_GENERATOR: ${{ inputs.generator }}
+        QGATE_PROJECT_TYPE: ${{ inputs.project-type }}
+        QGATE_RAW: ${{ steps.paths.outputs.raw }}
+      run: |
+        set -euo pipefail
+        if ! command -v python3 >/dev/null 2>&1; then echo "::error::python3 is required"; exit 2; fi
+        if [ "$QGATE_GENERATOR" != "cdxgen" ]; then
+          echo "::error::No cbom-file supplied and generator=$QGATE_GENERATOR"; exit 2
+        fi
+        type_args=()
+        for t in $QGATE_PROJECT_TYPE; do type_args+=(-t "$t"); done
+        # CBOM mode: include crypto assets + evidence (occurrence counts). --deep improves
+        # source analysis. Nothing is uploaded; scratch files stay in the private temp dir.
+        scan_abs="$(cd "$QGATE_SCAN_PATH" && pwd)"
+        # atom (used by cdxgen --deep) may write an AST cache (.chen) into the scanned
+        # tree. Remember whether it existed so we only remove a cache we caused.
+        chen_preexisted=false
+        if [ -e "$scan_abs/.chen" ]; then chen_preexisted=true; fi
+        echo "chen_preexisted=$chen_preexisted" >> "$GITHUB_OUTPUT"
+        raw_abs="$(cd "$(dirname "$QGATE_RAW")" && pwd)/$(basename "$QGATE_RAW")"
+        cd "$(dirname "$raw_abs")"
+        npx --yes "@cdxgen/cdxgen@${QGATE_CDXGEN_VERSION}" ${type_args[@]+"${type_args[@]}"} \
+          --include-crypto --evidence --deep --no-install-deps \
+          --spec-version "$QGATE_SPEC" -o "$raw_abs" "$scan_abs"
+
+    - name: Sanitize CBOM (strict allowlist, local only)
+      shell: bash
+      env:
+        QGATE_RAW: ${{ steps.paths.outputs.raw }}
+        QGATE_SANITIZED: ${{ steps.paths.outputs.sanitized }}
+        QGATE_OUTPUT_DIR: ${{ inputs.output-dir }}
+      run: |
+        set -euo pipefail
+        python3 "${GITHUB_ACTION_PATH}/scripts/sanitize_cbom.py" "$QGATE_RAW" \
+          -o "$QGATE_SANITIZED" --stats-json "${QGATE_OUTPUT_DIR}/sanitize-stats.json"
+
+    - name: Write readiness summary
+      shell: bash
+      env:
+        QGATE_SANITIZED: ${{ steps.paths.outputs.sanitized }}
+        QGATE_SUMMARY: ${{ steps.paths.outputs.summary }}
+        QGATE_WRITE_SUMMARY: ${{ inputs.write-summary }}
+        QGATE_FAIL: ${{ inputs.fail-on-vulnerable }}
+      run: |
+        set -euo pipefail
+        args=("$QGATE_SANITIZED" --output "$QGATE_SUMMARY")
+        if [ "$QGATE_FAIL" = "true" ]; then args+=(--fail-on-vulnerable); fi
+        rc=0
+        python3 "${GITHUB_ACTION_PATH}/scripts/summarize_readiness.py" "${args[@]}" || rc=$?
+        # Always publish the summary, even when fail-on-vulnerable trips.
+        if [ "$QGATE_WRITE_SUMMARY" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "$QGATE_SUMMARY" ]; then
+          cat "$QGATE_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$rc"
+    - name: Delete generated unsanitized CBOM and scratch files
+      if: ${{ always() && inputs.cbom-file == '' }}
+      shell: bash
+      env:
+        QGATE_RAWDIR: ${{ steps.paths.outputs.rawdir }}
+        QGATE_SCAN_PATH: ${{ inputs.scan-path }}
+        QGATE_CHEN_PREEXISTED: ${{ steps.generate.outputs.chen_preexisted }}
+      run: |
+        set -euo pipefail
+        case "$QGATE_RAWDIR" in
+          */qgate-raw.*) rm -rf -- "$QGATE_RAWDIR" ;;
+          *) echo "::warning::unexpected raw dir; not deleting" ;;
+        esac
+        if [ "$QGATE_CHEN_PREEXISTED" = "false" ] && [ -d "$QGATE_SCAN_PATH/.chen" ]; then
+          rm -rf -- "$QGATE_SCAN_PATH/.chen"
+        fi

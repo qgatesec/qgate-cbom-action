@@ -1,0 +1,4 @@
+qgate-output/
+.chen/
+__pycache__/
+*.pyc

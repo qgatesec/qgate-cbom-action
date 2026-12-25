@@ -1,0 +1,544 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-24T18:02:11Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "cbomkit-theia",
+          "version": "1.3.0",
+          "author": "IBM Research Zurich"
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "Jane Doe",
+        "email": "jane.doe@acme-defense.internal"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "acme-secure-gateway",
+      "version": "2.4.1",
+      "bom-ref": "pkg:github/acme-defense/secure-gateway@9fceb02d0ae598e95dc970b74767f19372d61af8",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@github.com:acme-defense/secure-gateway.git"
+        }
+      ],
+      "properties": [
+        {
+          "name": "gitUrl",
+          "value": "https://github.com/acme-defense/secure-gateway"
+        },
+        {
+          "name": "revision",
+          "value": "9fceb02d0ae598e95dc970b74767f19372d61af8"
+        },
+        {
+          "name": "buildPath",
+          "value": "/home/runner/work/secure-gateway/secure-gateway"
+        }
+      ]
+    },
+    "manufacturer": {
+      "name": "Acme Defense Systems LLC",
+      "url": [
+        "https://acme-defense.internal"
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "cryptography",
+      "version": "42.0.0",
+      "purl": "pkg:pypi/cryptography@42.0.0"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa@/home/runner/work/secure-gateway/src/auth/jwt_verify.py:42",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.1",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "2048",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "generic",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/home/runner/work/secure-gateway/src/auth/jwt_verify.py",
+            "line": 42
+          },
+          {
+            "location": "src/auth/token_sign.py",
+            "line": 17
+          },
+          {
+            "location": "C:\\build\\secure-gateway\\src\\legacy\\rsa_oaep.py",
+            "line": 9
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "/home/runner/work/secure-gateway/src/auth/jwt_verify.py"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-ecdsa-src/keys/ecdsa_p256.py",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.4.3.2",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "secp256r1",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/keys/ecdsa_p256.py",
+            "line": 11
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-ecdh",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "curve": "X25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "internal/tls/handshake.go",
+            "line": 88
+          },
+          {
+            "location": "internal/tls/handshake.go",
+            "line": 120
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-dh",
+      "name": "DH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "2048",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-sha1",
+      "name": "SHA1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.14.3.2.26",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "legacy/checksum.py",
+            "line": 3
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-md5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-3des",
+      "name": "DESede",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "mode": "cbc",
+          "parameterSetIdentifier": "168"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-aes256",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.1.46",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/storage/encrypt.py",
+            "line": 30
+          },
+          {
+            "location": "src/storage/vault.py",
+            "line": 71
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-aes128",
+      "name": "AES-128-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "128",
+          "mode": "cbc",
+          "padding": "pkcs7"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-sha256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.2.1",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 2
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/util/hash.py",
+            "line": 5
+          },
+          {
+            "location": "src/util/hash.py",
+            "line": 9
+          },
+          {
+            "location": "src/api/etag.py",
+            "line": 2
+          },
+          {
+            "location": "pkg/cache/key.go",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-sha384",
+      "name": "SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-mlkem",
+      "name": "ML-KEM-768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.4.2",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-mldsa",
+      "name": "ML-DSA-65",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.3.18",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-gateway.acme-defense.internal",
+      "name": "gateway.acme-defense.internal.pem",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=gateway.acme-defense.internal,O=Acme Defense Systems LLC,emailAddress=pki@acme-defense.internal",
+          "issuerName": "CN=Acme Defense Internal Issuing CA 01",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2027-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "algo-sha256-rsa",
+          "subjectPublicKeyRef": "key-rsa-pub",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/nginx/ssl/gateway.acme-defense.internal.pem"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-sha256-rsa",
+      "name": "SHA256withRSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.11",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-rsa-pub",
+      "name": "gateway-public-key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "4a7d1ed414474e4033ac29ccb8653d9b",
+          "size": 2048,
+          "algorithmRef": "algo-rsa-pke",
+          "format": "PEM",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "HSM",
+            "algorithmRef": "hsm-prod-01.acme-defense.internal"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/home/runner/work/secure-gateway/certs/gateway.pub"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-rsa-priv",
+      "name": "/home/runner/work/secure-gateway/certs/gateway.key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "b1946ac92492d2347c6235b4d2611184",
+          "size": 2048,
+          "algorithmRef": "algo-rsa-pke",
+          "format": "PEM",
+          "value": "REDACTED-TEST-PLACEHOLDER-NOT-A-REAL-KEY"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-rsa-pke",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "2048",
+          "padding": "oaep"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto-tls-nginx.conf",
+      "name": "nginx.conf TLS",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cipherSuites": [
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+              "algorithms": [
+                "algo-ecdh",
+                "algo-sha256-rsa",
+                "algo-aes128"
+              ],
+              "identifiers": [
+                "0xC0,0x2F"
+              ]
+            },
+            {
+              "name": "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+              "algorithms": [
+                "algo-3des",
+                "algo-sha1"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/nginx/nginx.conf",
+            "line": 22
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto-tls13",
+      "name": "TLS 1.3 edge",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_256_GCM_SHA384",
+              "algorithms": [
+                "algo-aes256",
+                "algo-sha384"
+              ],
+              "identifiers": [
+                "0x13,0x02"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/envoy/edge.yaml",
+            "line": 51
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-weird",
+      "name": "src/secret/project-orion/custom_crypto.py",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "curve": "owner:bob@acme-defense.internal"
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:github/acme-defense/secure-gateway@9fceb02d0ae598e95dc970b74767f19372d61af8",
+      "dependsOn": [
+        "algo-ecdsa-src/keys/ecdsa_p256.py"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "name": "commit",
+      "value": "9fceb02d0ae598e95dc970b74767f19372d61af8"
+    }
+  ]
+}
