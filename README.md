@@ -4,7 +4,7 @@
 
 `qgate-cbom-action` builds (or loads) a CycloneDX 1.6/1.7 CBOM **on your own runner**, strips every identifying detail from it locally, and writes a deterministic post-quantum readiness summary to the GitHub Actions job summary.
 
-> Status: MVP prototype (v0.1.0). Apache-2.0. Not a compliance certification or security audit.
+> Status: v1.0.0 (Apache-2.0). Apache-2.0. Not a compliance certification or security audit.
 
 ## Why zero-custody
 
@@ -44,7 +44,7 @@ permissions:
   contents: read
 steps:
   - uses: actions/checkout@v4
-  - uses: qgate-sec/qgate-cbom-action@v0
+  - uses: qgatesec/qgate-cbom-action@v1.0.0
     with:
       cbom-file: cbom.json
 ```
@@ -59,7 +59,7 @@ steps:
   - uses: actions/setup-node@v4
     with:
       node-version: "24"
-  - uses: qgate-sec/qgate-cbom-action@v0
+  - uses: qgatesec/qgate-cbom-action@v1.0.0
     with:
       project-type: python     # optional; auto-detected if empty
       spec-version: "1.7"
